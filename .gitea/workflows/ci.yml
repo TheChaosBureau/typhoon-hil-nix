@@ -1,0 +1,24 @@
+# The same check as .github/workflows/ci.yml, for the organization's own Gitea, which reads
+# this folder instead of that one. Its runners are NixOS machines: Nix is already there.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: flake check
+    runs-on: [self-hosted, nixos]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # shellcheck over every script, then the test suite. Neither needs podman,
+      # a Typhoon install or a license.
+      - run: nix flake check --print-build-logs
